@@ -5,6 +5,7 @@ import { runInNewContext } from 'node:vm';
 
 const preferenceKey = 'nexia.preferences.v1';
 const editorSource = readFileSync(new URL('../assets/js/editor.js', import.meta.url), 'utf8');
+const editorHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
 class FakeClassList {
   values = new Set();
@@ -37,7 +38,7 @@ class FakeElement {
   selectionStart = 0;
   files = [];
   clickCount = 0;
-  append(...items) { this.children.push(...items); }
+  append(...items) { this.children.push(...items.flatMap((item) => item.isFragment ? item.children : [item])); }
   appendChild(item) { this.append(item); return item; }
   removeChild(item) { this.children = this.children.filter((child) => child !== item); }
   replaceChildren(...items) {
@@ -69,7 +70,7 @@ function createStorage(initialValue = null) {
   };
 }
 
-function bootEditor(storage, { storageUnavailable = false } = {}) {
+function bootEditor(storage, { storageUnavailable = false, response = null } = {}) {
   const ids = new Map([
     'code-editor', 'line-numbers', 'run-program', 'stop-program', 'terminal-output', 'listen-result',
     'terminal-panel', 'minimize-terminal', 'open-program', 'open-program-button', 'save-program',
@@ -81,7 +82,8 @@ function bootEditor(storage, { storageUnavailable = false } = {}) {
     ['.main-stage', new FakeElement()],
     ['.workspace', new FakeElement()],
     ['.block-cursor', new FakeElement()],
-    ['.line-highlight', new FakeElement()]
+    ['.line-highlight', new FakeElement()],
+    ['.error-highlight', new FakeElement()]
   ]);
   const editor = ids.get('code-editor');
   editor.value = 'Inicio\nFin';
@@ -94,6 +96,10 @@ function bootEditor(storage, { storageUnavailable = false } = {}) {
     body,
     getElementById(id) { return ids.get(id) ?? null; },
     querySelector(selector) { return selectors.get(selector) ?? null; },
+    querySelectorAll(selector) {
+      assert.equal(selector, '.line-numbers .is-error');
+      return ids.get('line-numbers').children.filter((item) => item.classList.contains('is-error'));
+    },
     createElement() { return new FakeElement(); },
     createElementNS() { return new FakeElement(); },
     createDocumentFragment() {
@@ -116,8 +122,20 @@ function bootEditor(storage, { storageUnavailable = false } = {}) {
     document,
     window,
     TextDecoder,
+    TextEncoder,
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    location: { protocol: 'http:' },
+    fetch: async (url, options) => {
+      assert.equal(url, '/api/execute');
+      assert.equal(options.method, 'POST');
+      assert.ok(response, 'provide a response when testing execution');
+      return { ok: response.status === 'completed', json: async () => response };
+    },
     getComputedStyle() {
-      return { font: '16px monospace', lineHeight: '24px', paddingTop: '8px', paddingLeft: '12px' };
+      const scale = Number(root.style.getProperty('--reading-scale') ?? 1);
+      return { font: `${16 * scale}px monospace`, lineHeight: `${24 * scale}px`, paddingTop: '8px', paddingLeft: '12px' };
     },
     cancelAnimationFrame() {}
   };
@@ -127,6 +145,11 @@ function bootEditor(storage, { storageUnavailable = false } = {}) {
     ids,
     root,
     selectors,
+    emit: async (id, eventName) => {
+      const listeners = ids.get(id).listeners.get(eventName) ?? [];
+      assert.ok(listeners.length, `expected a ${eventName} handler for ${id}`);
+      for (const listener of listeners) await listener({});
+    },
     click: async (id) => {
       const element = ids.get(id);
       const listener = element.listeners.get('click')?.[0];
@@ -254,4 +277,70 @@ test('keeps the current code when the selected file is not a supported text file
   assert.equal(view.ids.get('code-editor').value, original);
   assert.equal(view.ids.get('terminal-output').children.at(-1).children[1].textContent,
     'Selecciona un archivo .txt en UTF-8 de hasta 64 KiB. No se modificó el editor.');
+});
+
+test('keeps the error layer and cursor together in the integrated editor HTML', () => {
+  assert.equal((editorHtml.match(/class="error-highlight"/g) ?? []).length, 1);
+  assert.equal((editorHtml.match(/class="block-cursor"/g) ?? []).length, 1);
+  assert.match(editorHtml, /class="error-highlight"[^>]*aria-hidden="true"/);
+  assert.doesNotMatch(editorHtml, /^(?:<<<<<<<|=======|>>>>>>>)/m);
+});
+
+test('keeps error bands aligned when scrolling and zooming, and clears them on edit', async () => {
+  const view = bootEditor(createStorage(), { response: {
+    status: 'semantic_error', executed: false, results: [],
+    diagnostics: [{ code: 'UNDECLARED_VARIABLE', message: 'Variable no declarada.',
+      severity: 'error', stage: 'semantic', line: 4, column: 1 }]
+  } });
+  const editor = view.ids.get('code-editor');
+  const code = 'Inicio\nDefinir a Como ENTERO\na <- 1\nEscribir b\nFin';
+  editor.value = code;
+  await view.click('run-program');
+
+  const layer = view.selectors.get('.error-highlight');
+  const numbers = view.ids.get('line-numbers');
+  assert.equal(layer.children.length, 1);
+  assert.equal(layer.children[0].style.top, '80px');
+  assert.equal(layer.children[0].style.height, '24px');
+  assert.equal(numbers.children[3].classList.contains('is-error'), true);
+  assert.equal(editor.getAttribute('aria-invalid'), 'true');
+
+  editor.scrollTop = 48;
+  await view.emit('code-editor', 'scroll');
+  assert.equal(numbers.style.transform, 'translateY(-48px)');
+  assert.equal(layer.style.transform, 'translateY(-48px)');
+
+  await view.click('increase-text');
+  assert.equal(layer.children[0].style.top, '98px');
+  assert.equal(layer.children[0].style.height, '30px');
+  assert.equal(layer.style.transform, 'translateY(-48px)');
+  assert.equal(editor.value, code);
+
+  editor.value = code.replace('Escribir b', 'Escribir a');
+  await view.emit('code-editor', 'input');
+  assert.equal(layer.children.length, 0);
+  assert.equal(numbers.children.some((item) => item.classList.contains('is-error')), false);
+  assert.equal(editor.getAttribute('aria-invalid'), null);
+  assert.equal(view.ids.get('error-counter').hidden, true);
+});
+
+test('stops zoom at 100 and 200 percent without wrapping or changing saved preferences', async () => {
+  const storage = createStorage();
+  const view = bootEditor(storage);
+  await view.click('decrease-text');
+  assert.equal(view.root.style.getProperty('--reading-scale'), '1');
+  assert.equal(storage.getValue(preferenceKey), undefined);
+
+  for (let step = 0; step < 4; step += 1) await view.click('increase-text');
+  assert.equal(view.root.style.getProperty('--reading-scale'), '2');
+  const maximum = storage.getValue(preferenceKey);
+  await view.click('increase-text');
+  assert.equal(view.root.style.getProperty('--reading-scale'), '2');
+  assert.equal(storage.getValue(preferenceKey), maximum);
+
+  for (let step = 0; step < 4; step += 1) await view.click('decrease-text');
+  const minimum = storage.getValue(preferenceKey);
+  await view.click('decrease-text');
+  assert.equal(view.root.style.getProperty('--reading-scale'), '1');
+  assert.equal(storage.getValue(preferenceKey), minimum);
 });

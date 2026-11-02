@@ -1,5 +1,28 @@
 # Contexto de Nexia
 
+## Integración de correcciones del frontend con main — 2026-11-02
+
+- Se actualizó `front` por avance rápido de `f0f6fec` a `e4ff77d`, conservando
+  los cinco commits pendientes de su historial remoto. Las correcciones de
+  `bbb717a` y `e4ff77d` incluyen resaltado de errores, desplazamiento de
+  numeración, alineación con zoom y logo en alto contraste.
+- Se integra `origin/main` (`386be36`, PR #8) en `front` mediante merge normal.
+  La base incluye los ciclos, la generación y ejecución de cuádruplos y la
+  optimización; no se reimplementa ni modifica su lógica de backend.
+- El único conflicto de contenido fue `frontend/index.html`: se conservan
+  juntos `error-highlight` y `block-cursor`. Los estilos y la lógica del
+  frontend se conservan como en `e4ff77d`, salvo espacios fusionados por Git.
+- El entorno DOM simulado de las pruebas se adapta a la nueva capa y a
+  `querySelectorAll`. Se añaden regresiones de estructura HTML, resaltado,
+  desplazamiento, zoom, limpieza al editar y límites de 100–200 %.
+- Pasan 160 pruebas de backend, 11 de frontend y el chequeo de sintaxis.
+  El control visual de Edge no pudo completarse: la herramienta agotó el
+  tiempo de autorización. Los ensayos DOM no certifican la apariencia real.
+- Esta integración se guarda localmente en `front`; push y PR hacia `main`
+  quedan pendientes de autorización. `main` permanece en `386be36`.
+- Las menciones anteriores de commits o publicación pendientes en `back` son
+  históricas: el PR #8 ya está fusionado y el motor vigente ejecuta cuádruplos.
+
 ## Regla para el README público — 2026-09-26
 
 - En el README de la raíz, no mencionar documentos de contexto, pasos internos,
@@ -20,11 +43,89 @@
 - Al continuar el trabajo en otro chat, consultar y ampliar el registro existente
   en vez de iniciar otra colección de archivos.
 
+## Ejecución de cuádruplos y optimización — 2026-10-11
+
+- El PR #7 de `back` hacia `main` se fusionó mediante squash en `6c2572a`.
+  Antes de esta etapa, ambas ramas tenían el mismo contenido; su historial
+  diverge por el squash. No se reescribieron commits ni se borraron ramas.
+- Se trabaja en `back`, conservando como referencia la entrega publicada en
+  `40ebe8a`. La implementación, sus pruebas y documentación se guardan en
+  un commit local de `back`; la publicación en el remoto queda pendiente.
+- La API genera el perfil ejecutable de cuádruplos versión 2 (`EVAL`, `TICK`
+  y `executionMap`), optimiza constantes por defecto y ejecuta ese IR mediante
+  `executeIntermediate`; no utiliza el AST para ejecutar. El perfil compacto
+  versión 1 sigue disponible por compatibilidad en el generador independiente.
+- `optimize: false` permite ejecutar cuádruplos sin optimizar. Se exponen IR
+  original y optimizado, estadísticas, `analysis.optimization` y
+  `executionEngine: "quadruples"` cuando inicia el motor. Health anuncia
+  `intermediateExecution` y `optimization` además de las capacidades anteriores.
+- La optimización calcula constantes seguras, propaga temporales dentro de
+  bloques lineales y elimina copias constantes sin lectores. Conserva errores,
+  evaluación estricta de Y/O, entradas/salidas, saltos y presupuesto de pasos.
+- Se mantiene el intérprete anterior en `runtime/execute.js` como referencia,
+  sin utilizarlo como fallback de la API. No se modifica el frontend.
+- La validación funcional pasa 160 pruebas de backend: las 36 previas y 124
+  nuevas (75 de motor, 26 de optimizador/contrato y 23 de API). Se comparan
+  resultados, diagnósticos, entrada y pasos entre AST, IR original e IR
+  optimizado; también se prueban 80 programas con semilla fija, límites,
+  cancelación, replay, aislamiento y fallos internos sin fallback.
+- Pasan ocho pruebas existentes de preferencias/apertura en frontend, el
+  chequeo de sintaxis y `git diff --check`. No se modifica código del frontend
+  ni se realiza revisión visual del navegador en esta etapa.
+- El plan reproducible está en `backend/tests/README.md` y los resultados en
+  `docs/pruebas/intermediate-runtime.md`. No se encontraron nuevos defectos
+  de producción con estos escenarios. El servidor de desarrollo no se reinició;
+  las pruebas HTTP usan y cierran puertos efímeros.
+- La limitación de evaluación/diagnósticos del perfil compacto está registrada
+  en `docs/errores/Errores.md`. El contrato actualizado se explica en
+  `docs/tecnica/intermediate-code.md` y `docs/tecnica/runtime.md`.
+
+## Estado de ramas — 2026-10-10 (histórico)
+
+- Se integraron localmente en `back` los cambios publicados de `main`,
+  conservando el trabajo propio de ambas ramas. La sincronización está
+  pendiente de publicarse en `origin/back`.
+- La rama `back` queda como base para continuar el desarrollo del compilador.
+
+## Generación de código intermedio — 2026-10-10 (histórico)
+
+- Implementada localmente en `back` como cuarta fase, después de semántica.
+  `generateIntermediate(ast)` genera cuádruplos deterministas con tipos,
+  ámbitos, IDs internos y ubicaciones; cubre todo el lenguaje vigente.
+- `/api/analyze` y `/api/execute` añaden `intermediateCode` y
+  `analysis.intermediate`; `/api/health` añade la capacidad `intermediate`.
+  Con errores previos, la generación queda omitida y el campo es `null`.
+- El motor mantiene la ejecución del AST. La consulta del código intermedio
+  es por API, sin cambios de frontend ni optimización.
+- Pasan 36 pruebas persistentes: las 11 de ciclos y 25 nuevas de generador/API.
+  También pasan el chequeo de sintaxis y `git diff --check`.
+  El contrato se documenta en `docs/tecnica/intermediate-code.md` y la guía
+  del backend incluye el nuevo recorrido. La implementación se guarda en
+  `back`; su publicación en el remoto queda pendiente.
+- Servidor local reiniciado en `http://127.0.0.1:3000/`: health confirma
+  `intermediate: true`; se verificó generación completa y salida `14` para
+  `2 + 3 * 4`. El PID observado al reiniciar es `25856`.
+
+## Compilador: alcance aprobado (2026-10-10)
+
+- `Para` y `Repetir` quedaron implementados localmente en el compilador de `back`.
+  `npm.cmd --prefix backend test` pasa 11 pruebas de ejecución por la API; también
+  pasan `npm.cmd --prefix backend run check` y `git diff --check`.
+- `Para` usa contador local ENTERO, límite inclusivo, incremento fijo de uno y cero
+  iteraciones cuando inicio supera el límite. La forma vigente es
+  `Para i <- inicio Hasta Hacer límite`; no tiene cláusula de paso.
+- `Repetir ... Hasta Que` evalúa una condición BOOLEANO al final; el cuerpo corre
+  al menos una vez. La condición solo accede a variables declaradas fuera del
+  cuerpo.
+- El front no forma parte de este cambio. Funciones y paso configurable siguen
+  fuera del alcance.
+
 ## Sprint 1 — alto contraste y preferencias — 2026-10-09
 
 - Se implementan en `front` los puntos 8 y 9 de Ideas mejoras (Sprint 1), con
   preferencias locales del navegador.
-- El control del encabezado alterna el tema monocromático negro y blanco.
+- El control de contraste está al final de la barra lateral y alterna el tema
+  monocromático negro y blanco.
 - `localStorage` recuerda el tema, el tamaño de texto (100–200 %, en pasos de
   25 %) y si la terminal está minimizada. Una terminal minimizada sigue oculta
   tras recargar; ejecutar la vuelve a mostrar y guarda ese estado.
@@ -40,7 +141,7 @@
   archivos del backend. La comprobación visual en navegador queda pendiente; los
   cambios aún no tienen commit.
 
-## Estado vigente para continuar en un chat nuevo — 2026-09-25
+## Estado de referencia previo - 2026-09-25 (historico)
 
 **Leer esta sección primero.** El resto del archivo conserva la historia de cada
 etapa; menciones antiguas de trabajo pendiente, ramas o servidores no sustituyen
