@@ -10,27 +10,26 @@
     <title>Nexia — Editor de pseudocódigo</title>
     <link rel="stylesheet" href="assets/css/base.css">
     <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/onboarding.css">
     <script src="assets/js/editor.js" defer></script>
+    <script src="assets/js/onboarding.js" defer></script>
   </head>
   <body>
     <svg class="svg-library" aria-hidden="true">
       <defs>
-        <symbol id="icon-code" viewBox="0 0 64 48">
-          <path d="m22 5-16 19 16 19M42 5l16 19-16 19M37 2 27 46" />
-        </symbol>
         <symbol id="icon-play" viewBox="0 0 48 48">
           <path class="icon-fill" d="M12 7v34l28-17z" />
         </symbol>
         <symbol id="icon-stop" viewBox="0 0 48 48">
           <rect class="icon-fill" x="10" y="10" width="28" height="28" rx="2" />
         </symbol>
-        <symbol id="icon-contrast" viewBox="0 0 48 48">
-          <circle cx="24" cy="24" r="18" />
-          <path class="icon-fill" d="M24 6a18 18 0 0 1 0 36z" />
-        </symbol>
         <symbol id="icon-volume" viewBox="0 0 48 48">
           <path class="icon-fill" d="M5 19v10h8l11 9V10l-11 9z" />
           <path d="M30 17a10 10 0 0 1 0 14M35 12a17 17 0 0 1 0 24" />
+        </symbol>
+        <symbol id="icon-microphone" viewBox="0 0 48 48">
+          <rect x="17" y="5" width="14" height="24" rx="7" />
+          <path d="M11 23a13 13 0 0 0 26 0M24 36v7m-7 0h14" />
         </symbol>
         <symbol id="icon-zoom" viewBox="0 0 48 48">
           <circle cx="20" cy="20" r="12" />
@@ -74,13 +73,17 @@
       <header class="topbar clay-panel">
         <div class="brand">
           <svg class="brand__icon" viewBox="0 0 94 56" aria-hidden="true">
-  <path d="M0 35.2735V27.8371L18.8975 18.6035V26.4118L6.85798 31.4933L7.06118 31.1215V31.9891L6.85798 31.6173L18.8975 36.6989V44.5071L0 35.2735Z" fill="#F5A624"/>
-  <path d="M94 35.2735L75.1025 44.5071V36.6989L87.142 31.6173L86.9388 31.9891V31.1215L87.142 31.4933L75.1025 26.4118V18.6035L94 27.8371V35.2735Z" fill="#F5A624"/>
+  <path id="nexia-logo-left" d="M0 35.2735V27.8371L18.8975 18.6035V26.4118L6.85798 31.4933L7.06118 31.1215V31.9891L6.85798 31.6173L18.8975 36.6989V44.5071L0 35.2735Z" fill="#F5A624"/>
+  <path id="nexia-logo-right" d="M94 35.2735L75.1025 44.5071V36.6989L87.142 31.6173L86.9388 31.9891V31.1215L87.142 31.4933L75.1025 26.4118V18.6035L94 27.8371V35.2735Z" fill="#F5A624"/>
+  <g id="nexia-logo-letter">
   <rect width="56.1344" height="12.6527" rx="6.32633" transform="matrix(0.539325 0.842098 -0.723883 0.689922 35.4989 0)" fill="url(#logoGrad)"/>
   <rect x="27.4607" y="1.05664" width="10.2819" height="54.5339" rx="5.14094" fill="#7D2EBF"/>
   <rect x="55.6156" y="1.36328" width="10.2819" height="54.5339" rx="5.14094" fill="#7D2EBF"/>
+  </g>
+  <g id="nexia-logo-dot">
   <ellipse cx="46.779" cy="29.0055" rx="5.58798" ry="6.81674" fill="white"/>
   <ellipse cx="46.8797" cy="28.6646" rx="3.57631" ry="4.36271" fill="#F5A624"/>
+  </g>
   <defs>
     <linearGradient id="logoGrad" x1="0" y1="6.32633" x2="56.1344" y2="6.32633" gradientUnits="userSpaceOnUse">
       <stop stop-color="#4D1A8C"/>
@@ -93,52 +96,83 @@
           <span class="brand__divider" aria-hidden="true"></span>
           <p class="brand__tagline">Programar también es para todos</p>
         </div>
+        <div class="theme-selector" role="radiogroup" aria-labelledby="theme-label">
+          <span class="theme-label" id="theme-label">Tema</span>
+          <div class="theme-options">
+            <label class="theme-option">
+              <input id="theme-classic" type="radio" name="nexia-theme" value="classic" checked>
+              <span>Clásico</span>
+            </label>
+            <label class="theme-option">
+              <input id="theme-monochrome" type="radio" name="nexia-theme" value="monochrome">
+              <span>Blanco y negro</span>
+            </label>
+          </div>
+        </div>
       </header>
-      <div id="zoom-notice" class="zoom-notice" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+      <div id="screen-notice" class="screen-notice" aria-hidden="true" hidden></div>
+      <div id="screen-announcement" class="screen-announcement" role="status" aria-atomic="true"></div>
 
       <div class="workspace workspace--terminal-hidden">
         <aside class="side-panel side-panel--actions clay-panel" aria-labelledby="actions-title">
           <h2 class="panel-title" id="actions-title">Acciones</h2>
           <div class="control-list">
-            <button id="run-program" class="action-card" type="button" aria-disabled="true" aria-describedby="editor-help" title="Analizar y ejecutar código">
-              <svg class="action-card__icon" aria-hidden="true"><use href="#icon-play" /></svg>
-              <span>Ejecutar<br>programa</span>
-            </button>
-            <button id="stop-program" class="action-card" type="button" aria-disabled="true" title="No hay ejecución activa">
-              <svg class="action-card__icon" aria-hidden="true"><use href="#icon-stop" /></svg>
-              <span>Detener</span>
-            </button>
-            <button id="listen-result" class="action-card" type="button" aria-disabled="true" aria-label="Escuchar resultado" title="Escuchar resultado" disabled>
-              <svg class="action-card__icon" aria-hidden="true"><use href="#icon-volume" /></svg>
-              <span id="listen-result-label">Escuchar<br>resultado</span>
-            </button>
-            <div class="zoom-controls" role="group" aria-label="Tamaño del texto">
-              <button id="decrease-text" class="action-card zoom-controls__button" type="button" aria-disabled="true" title="Tamaño mínimo: 100 %">
+            <section class="action-group" aria-labelledby="execution-actions">
+              <h3 class="action-group__title" id="execution-actions">Ejecución</h3>
+              <button id="run-program" class="action-card" type="button" aria-disabled="true" aria-describedby="editor-help" aria-keyshortcuts="Control+Enter Meta+Enter" title="Analizar y ejecutar código (Ctrl + Enter)">
+                <svg class="action-card__icon" aria-hidden="true"><use href="#icon-play" /></svg>
+                <span>Ejecutar programa</span>
+                <kbd aria-hidden="true">Ctrl+Enter</kbd>
+              </button>
+              <button id="stop-program" class="action-card" type="button" aria-disabled="true" aria-keyshortcuts="Escape Control+Shift+Enter Meta+Shift+Enter" title="No hay ejecución activa">
+                <svg class="action-card__icon" aria-hidden="true"><use href="#icon-stop" /></svg>
+                <span>Detener programa</span>
+                <kbd aria-hidden="true">Esc</kbd>
+              </button>
+            </section>
+            <section class="action-group" aria-labelledby="audio-actions">
+              <h3 class="action-group__title" id="audio-actions">Audio</h3>
+              <button id="listen-result" class="action-card" type="button" aria-disabled="true" aria-keyshortcuts="F2" title="Escuchar resultado (F2)" disabled>
+                <svg class="action-card__icon" aria-hidden="true"><use href="#icon-volume" /></svg>
+                <span id="listen-result-label">Escuchar resultado</span>
+                <kbd aria-hidden="true">F2</kbd>
+              </button>
+              <button id="dictate-code" class="action-card" type="button" aria-disabled="false" aria-keyshortcuts="F8 Control+Alt+D" title="Dictar código (F8)">
+                <svg class="action-card__icon" aria-hidden="true"><use id="dictation-icon" href="#icon-microphone" /></svg>
+                <span id="dictation-label">Dictar código</span>
+                <kbd aria-hidden="true">F8</kbd>
+              </button>
+            </section>
+            <section class="action-group" aria-labelledby="view-actions">
+              <h3 class="action-group__title" id="view-actions">Vista</h3>
+              <button id="decrease-text" class="action-card zoom-controls__button" type="button" aria-disabled="true" aria-keyshortcuts="Alt+-" title="Tamaño mínimo: 100 %">
                 <svg class="action-card__icon" aria-hidden="true"><use href="#icon-zoom-minus" /></svg>
-                <span>Reducir<br>texto</span>
+                <span>Reducir texto</span>
+                <kbd aria-hidden="true">Alt+−</kbd>
               </button>
-              <button id="increase-text" class="action-card zoom-controls__button" type="button" aria-disabled="false" title="Aumentar el texto en 25 %">
+              <button id="increase-text" class="action-card zoom-controls__button" type="button" aria-disabled="false" aria-keyshortcuts="Alt+Plus Alt+Shift+Plus" title="Aumentar el texto en 25 % (Alt + +)">
                 <svg class="action-card__icon" aria-hidden="true"><use href="#icon-zoom" /></svg>
-                <span>Aumentar<br>texto</span>
+                <span>Aumentar texto</span>
+                <kbd aria-hidden="true">Alt++</kbd>
               </button>
-            </div>
-
-            <button id="open-program-button" class="action-card" type="button" aria-disabled="true" title="Abrir un programa guardado en archivo .txt">
-              <svg class="action-card__icon" aria-hidden="true"><use href="#icon-open" /></svg>
-              <span>Abrir<br>archivo</span>
-            </button>
-            <button id="save-program" class="action-card" type="button" aria-disabled="true" title="Descargar código como archivo .txt">
-              <svg class="action-card__icon" aria-hidden="true"><use href="#icon-save" /></svg>
-              <span>Guardar</span>
-            </button>
-            <button id="contrast-toggle" class="action-card contrast-toggle" type="button" aria-pressed="false">
-              <svg class="action-card__icon" aria-hidden="true"><use href="#icon-contrast" /></svg>
-              <span id="contrast-label">Alto contraste: desactivado</span>
-            </button>
+            </section>
+            <section class="action-group" aria-labelledby="file-actions">
+              <h3 class="action-group__title" id="file-actions">Archivo</h3>
+              <button id="open-program-button" class="action-card" type="button" aria-disabled="true" aria-keyshortcuts="Control+Alt+O" title="Abrir un programa guardado en archivo .txt (Ctrl + Alt + O)">
+                <svg class="action-card__icon" aria-hidden="true"><use href="#icon-open" /></svg>
+                <span>Abrir archivo</span>
+                <kbd aria-hidden="true">Ctrl+Alt+O</kbd>
+              </button>
+              <button id="save-program" class="action-card" type="button" aria-disabled="true" aria-keyshortcuts="Control+S Meta+S" title="Guardar código como archivo .txt (Ctrl + S)">
+                <svg class="action-card__icon" aria-hidden="true"><use href="#icon-save" /></svg>
+                <span>Guardar</span>
+                <kbd aria-hidden="true">Ctrl+S</kbd>
+              </button>
+            </section>
           </div>
         </aside>
 
-        <section class="main-stage main-stage--terminal-hidden" aria-label="Área de edición y resultados">
+        <section class="main-stage main-stage--terminal-hidden" aria-label="Área de edición y resultados" tabindex="0">
           <section class="editor clay-panel" aria-labelledby="editor-title">
             <header class="section-heading section-heading--editor">
               <div class="section-heading__title">
@@ -151,14 +185,13 @@
              <div class="line-gutter" aria-hidden="true"><ol class="line-numbers" id="line-numbers"></ol></div>
               <div class="code-area">
                <div class="line-highlight" aria-hidden="true"></div>
+                <div class="error-highlight" aria-hidden="true"></div>
                 <div class="block-cursor" aria-hidden="true"></div>
-                <textarea id="code-editor" class="code-input" aria-labelledby="editor-title" aria-describedby="editor-help" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">// Nuevas líneas añadidas para demostrar espacio
-Inicio
+                <textarea id="code-editor" class="code-input" aria-labelledby="editor-title" aria-describedby="editor-help" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">Inicio
 Definir a, b, resultado Como Entero
-Escribir y
-a ← 6
-b ← 4
-resultado ← a + b
+a &lt;- 6
+b &lt;- 4
+resultado &lt;- a + b
 Si resultado &gt; 5 Entonces
   Escribir "Es mayor a 5"
 Sino
@@ -183,7 +216,7 @@ Fin</textarea>
             </header>
 
             <div class="terminal-body" id="terminal-body">
-            <p class="demo-note" id="editor-help">Control más Enter o Ejecutar analiza y ejecuta el código. Leer solicita datos en la terminal: Enter envía; Escape o Detener cancela. Tab permite salir del editor.</p>
+            <p class="demo-note" id="editor-help">Control + Enter ejecuta. Tab cambia de control. Si Leer solicita un dato, Enter lo envía. Escape detiene el dictado activo o el programa en ejecución.</p>
             <div class="terminal-output" id="terminal-output" role="status" aria-live="polite" aria-atomic="true">
               <div class="result-row result-row--welcome">
                 <svg class="result-row__icon success-icon" aria-hidden="true"><use href="#icon-check" /></svg>
@@ -203,5 +236,72 @@ Fin</textarea>
         </section>
       </div>
     </main>
+    <dialog id="welcome-dialog" class="onboarding-dialog welcome-dialog" aria-label="Bienvenida a Nexia">
+      <div class="welcome-doors" aria-hidden="true">
+        <div class="welcome-door welcome-door--left"></div>
+        <div class="welcome-door welcome-door--right"></div>
+      </div>
+      <div class="welcome-content" tabindex="-1">
+        <div class="welcome-logo" aria-hidden="true">
+          <svg viewBox="0 0 94 56">
+            <circle class="welcome-wave welcome-wave--first" cx="47" cy="28" r="6" vector-effect="non-scaling-stroke" />
+            <circle class="welcome-wave welcome-wave--second" cx="47" cy="28" r="6" vector-effect="non-scaling-stroke" />
+            <circle class="welcome-wave welcome-wave--impact" cx="47" cy="28" r="6" vector-effect="non-scaling-stroke" />
+            <use class="welcome-logo__letter" href="#nexia-logo-letter" />
+            <use class="welcome-logo__dot" href="#nexia-logo-dot" />
+          </svg>
+          <svg viewBox="0 0 94 56" class="welcome-sign welcome-sign--left">
+            <use href="#nexia-logo-left" />
+          </svg>
+          <svg viewBox="0 0 94 56" class="welcome-sign welcome-sign--right">
+            <use href="#nexia-logo-right" />
+          </svg>
+        </div>
+        <div id="welcome-card" class="onboarding-card welcome-card" hidden>
+          <h2 id="welcome-title">¿Cómo prefieres comenzar?</h2>
+          <p id="welcome-description">Abre el editor o conoce las herramientas de Nexia con una guía.</p>
+          <div class="welcome-choices">
+            <button id="welcome-enter" class="onboarding-button welcome-choice" type="button">
+              <svg aria-hidden="true"><use href="#icon-play" /></svg>
+              <span><strong>Ir al editor</strong><small>Empieza a escribir código</small></span>
+            </button>
+            <button id="welcome-tour" class="onboarding-button welcome-choice" type="button">
+              <svg aria-hidden="true"><use href="#icon-volume" /></svg>
+              <span><strong>Iniciar tutorial</strong><small id="welcome-tour-description">Guía con narración</small></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="tour-dialog" class="onboarding-dialog tour-dialog" aria-label="Minitutorial de Nexia">
+      <div class="tour-highlight" aria-hidden="true"></div>
+      <div class="onboarding-card tour-card">
+        <div class="tour-card-content">
+          <div class="tour-card-reading" role="region" aria-label="Contenido del paso">
+            <div id="tour-copy" aria-live="polite" aria-atomic="true">
+              <div class="tour-progress">
+                <p id="tour-step"></p>
+                <ol class="tour-dots" aria-hidden="true">
+                  <li></li><li></li><li></li><li></li><li></li><li></li>
+                </ol>
+              </div>
+              <h2 id="tour-title"></h2>
+              <p id="tour-description"></p>
+            </div>
+            <div id="tour-audio" class="tour-audio">
+              <button id="tour-mute" class="onboarding-button onboarding-button--outline" type="button">Silenciar voz</button>
+              <span id="tour-speaking" class="tour-speaking" aria-hidden="true" hidden>
+                <span class="tour-equalizer"><i></i><i></i><i></i></span>
+                Leyendo en voz alta
+              </span>
+            </div>
+          </div>
+          <div class="tour-actions">
+            <button id="tour-previous" class="onboarding-button onboarding-button--outline" type="button">Anterior</button>
+            <button id="tour-next" class="onboarding-button" type="button" autofocus>Siguiente</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
   </body>
 </html>

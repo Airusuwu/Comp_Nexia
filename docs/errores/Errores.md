@@ -71,6 +71,26 @@ esa lógica en `editor.js`, sin modificar el backend.
   Evidencia en [verificación de cuádruplos](../pruebas/intermediate-runtime.md).
 - **Estado:** resuelto y verificado mediante pruebas automatizadas en `back`.
 
+### 5. Correcciones del frontend y avances del compilador en ramas distintas
+
+- **Detectado:** 2 de noviembre de 2026.
+- **Problema:** `main` conserva el frontend anterior a las correcciones de
+  resaltado, desplazamiento, zoom y logo de `origin/front`; a su vez, `front`
+  no incluye los ciclos ni la ejecución y optimización de cuádruplos de `main`.
+- **Causa:** desarrollos publicados en ramas distintas sin integrar entre sí.
+  La rama local `front` estaba además cinco commits detrás de su remoto.
+- **Corrección:** actualizar `front` por avance rápido e integrar `main`,
+  conservando ambos avances. Resolver el conflicto del HTML manteniendo la
+  nueva capa `error-highlight` y el cursor `block-cursor`.
+- **Verificación:** pasan 160 pruebas de backend, 11 de frontend y el chequeo
+  de sintaxis. Dos pruebas antiguas del frontend requerían actualizar su DOM
+  simulado con la capa nueva y `querySelectorAll`; no se modificó la lógica
+  de producción para ajustarla al entorno de pruebas. Las nuevas regresiones
+  verifican scroll, zoom, limpieza de errores y estructura del HTML.
+- **Estado:** integración local verificada mediante pruebas automatizadas en
+  `front`; publicación y PR pendientes. Revisión visual pendiente porque el
+  control de Edge agotó el tiempo de autorización.
+
 ## Verificación de la revisión inicial del frontend
 
 La comprobación de sintaxis anterior a estas correcciones había pasado para el

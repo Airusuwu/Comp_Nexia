@@ -7,6 +7,11 @@ personas con distintos niveles de experiencia.
 
 ## Estado del proyecto
 
+Al abrir Nexia, la bienvenida ofrece entrar al editor o seguir un minitutorial
+de seis pasos. Puedes avanzar con las flechas, silenciar la voz y salir con
+**Escape**. Con la preferencia de movimiento reducido, la pregunta aparece de
+inmediato. La voz depende del navegador.
+
 El editor permite escribir, seleccionar y pegar código, con numeración de
 líneas. El botón existente Ejecutar o `Ctrl+Enter` envía el texto al backend;
 realiza análisis léxico, sintáctico y semántico y ejecuta el programa si es válido.
@@ -24,6 +29,38 @@ ejecución; vuelve a pulsar el botón para detener la lectura. Requiere que el
 navegador admita voz.
 Leer solicita datos dentro de la terminal; Enter o Enviar confirma. Escape o Detener
 interrumpen la ejecución.
+
+En el panel **Acciones**, **Dictar código** activa el micrófono y escribe en
+el editor en la posición del cursor. Puedes decir «abrir comillas», «cerrar comillas», «nueva línea» o
+«flecha de asignación» para escribir los signos y saltos correspondientes.
+Pulsa **Escape** en el editor o **Detener dictado** para apagar el micrófono.
+Un aviso breve en el centro de la pantalla indica cuándo empieza y termina.
+Para corregir el código por voz, di «borrar palabra», «borrar línea» o
+«borrar selección» como un comando separado.
+Requiere un navegador compatible y permiso de micrófono. El navegador puede
+usar un servicio de reconocimiento de voz en línea.
+Consulta las palabras reservadas y frases para dictar signos en la
+[guía de programación](docs/guias/guia-programacion.md#14-dictar-código-en-el-editor).
+
+El selector **Tema**, en la cabecera, permite elegir **Clásico** o **Blanco y
+negro**. Nexia recuerda la elección en el navegador. Usa **Tab** para llegar
+al selector y las **flechas** para cambiar de opción.
+
+Los atajos están visibles junto a los botones del panel **Acciones**.
+
+| Acción | Atajo |
+| --- | --- |
+| Ejecutar | Ctrl + Enter |
+| Detener la ejecución | Esc |
+| Escuchar o detener la lectura | F2 |
+| Activar o detener el dictado | F8 |
+| Reducir texto | Alt + − |
+| Aumentar texto | Alt + + |
+| Abrir archivo .txt | Ctrl + Alt + O |
+| Guardar como .txt | Ctrl + S |
+
+Con el dictado activo, **Esc** detiene el micrófono. Los atajos anteriores
+**Ctrl + Mayús + Enter** y **Ctrl + Alt + D** también siguen disponibles.
 
 ## Estructura principal
 
@@ -74,7 +111,8 @@ En una terminal que no sea PowerShell puedes usar `npm` en lugar de `npm.cmd`.
 
 ### Ejecutar un programa
 
-Reemplaza el ejemplo antiguo del editor por este código:
+El programa precargado suma dos números y muestra un mensaje según el resultado. Para
+probar la entrada por terminal, reemplázalo por este programa:
 
 ```text
 Inicio

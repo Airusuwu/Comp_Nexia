@@ -1,5 +1,42 @@
 # Contexto de Nexia
 
+## Panel de acciones y selector de tema — 2026-12-03
+
+- El panel se organiza en Ejecución, Audio, Vista y Archivo. Los ocho controles muestran sus atajos y se pueden activar desde el teclado. Los atajos anteriores de ejecución, detención, guardado y dictado se conservan.
+- El selector Tema de la cabecera ofrece Clásico y Blanco y negro. Usa la preferencia `highContrast` existente y conserva la selección al recargar.
+
+## Ejemplo inicial, atajos y dictado — 2026-12-02
+
+- La integración `72b6a39` se publicó en `origin/front`. `main` y `back` conservan sus commits remotos.
+- El ejemplo precargado usa asignaciones `<-` válidas y muestra «Es mayor a 5» al ejecutarse.
+- Desde el editor, Control + S guarda, Control + Mayús + Enter detiene y Control + Alt + D activa o detiene el dictado. Control + Enter ejecuta.
+- El dictado usa reconocimiento de voz del navegador en español de México y escribe directamente en el editor. Interpreta comandos como «abrir comillas» y «cerrar comillas». Escape detiene el micrófono.
+- El vocabulario de dictado cubre las 28 palabras reservadas, tipos, booleanos y operadores lógicos del lexer, así como todos los operadores simbólicos y delimitadores. También incluye comentarios, saltos de línea, comillas simples y dobles, punto decimal y guion bajo. La guía de programación enumera las frases.
+- Queda pendiente la comprobación con un micrófono real.
+
+## Integración de correcciones del frontend con main — 2026-11-02
+
+- Se actualizó `front` por avance rápido de `f0f6fec` a `e4ff77d`, conservando
+  los cinco commits pendientes de su historial remoto. Las correcciones de
+  `bbb717a` y `e4ff77d` incluyen resaltado de errores, desplazamiento de
+  numeración, alineación con zoom y logo en alto contraste.
+- Se integra `origin/main` (`386be36`, PR #8) en `front` mediante merge normal.
+  La base incluye los ciclos, la generación y ejecución de cuádruplos y la
+  optimización; no se reimplementa ni modifica su lógica de backend.
+- El único conflicto de contenido fue `frontend/index.html`: se conservan
+  juntos `error-highlight` y `block-cursor`. Los estilos y la lógica del
+  frontend se conservan como en `e4ff77d`, salvo espacios fusionados por Git.
+- El entorno DOM simulado de las pruebas se adapta a la nueva capa y a
+  `querySelectorAll`. Se añaden regresiones de estructura HTML, resaltado,
+  desplazamiento, zoom, limpieza al editar y límites de 100–200 %.
+- Pasan 160 pruebas de backend, 11 de frontend y el chequeo de sintaxis.
+  El control visual de Edge no pudo completarse: la herramienta agotó el
+  tiempo de autorización. Los ensayos DOM no certifican la apariencia real.
+- Esta integración se guarda localmente en `front`; push y PR hacia `main`
+  quedan pendientes de autorización. `main` permanece en `386be36`.
+- Las menciones anteriores de commits o publicación pendientes en `back` son
+  históricas: el PR #8 ya está fusionado y el motor vigente ejecuta cuádruplos.
+
 ## Regla para el README público — 2026-09-26
 
 - En el README de la raíz, no mencionar documentos de contexto, pasos internos,
