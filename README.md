@@ -7,6 +7,11 @@ personas con distintos niveles de experiencia.
 
 ## Estado del proyecto
 
+Al abrir Nexia, la bienvenida ofrece entrar al editor o seguir un minitutorial
+de seis pasos. Puedes avanzar con las flechas, silenciar la voz y salir con
+**Escape**. Con la preferencia de movimiento reducido, la pregunta aparece de
+inmediato. La voz depende del navegador.
+
 El editor permite escribir, seleccionar y pegar código, con numeración de
 líneas. El botón existente Ejecutar o `Ctrl+Enter` envía el texto al backend;
 realiza análisis léxico, sintáctico y semántico y ejecuta el programa si es válido.

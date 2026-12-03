@@ -283,6 +283,10 @@
 
   applyPreferences(preferences, preferenceElements);
 
+  document.addEventListener('nexia:tutorial-terminal', (event) => {
+    setTerminalVisibility(preferenceElements, event.detail);
+  });
+
   function revealTerminal() {
     if (terminal.hidden) {
       setTerminalVisibility(preferenceElements, true);
@@ -1009,6 +1013,7 @@
   ]);
   document.addEventListener('keydown', (event) => {
     if (event.defaultPrevented || event.isComposing || event.getModifierState?.('AltGraph')) return;
+    if (document.querySelector('.onboarding-dialog[open]')) return;
     const key = event.key.toLowerCase();
     const combination = [
       event.ctrlKey && 'control',

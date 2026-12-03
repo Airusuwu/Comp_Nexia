@@ -7,7 +7,9 @@ const assets = new Map([
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
   ['/assets/css/base.css', ['assets/css/base.css', 'text/css; charset=utf-8']],
   ['/assets/css/components.css', ['assets/css/components.css', 'text/css; charset=utf-8']],
-  ['/assets/js/editor.js', ['assets/js/editor.js', 'text/javascript; charset=utf-8']]
+  ['/assets/css/onboarding.css', ['assets/css/onboarding.css', 'text/css; charset=utf-8']],
+  ['/assets/js/editor.js', ['assets/js/editor.js', 'text/javascript; charset=utf-8']],
+  ['/assets/js/onboarding.js', ['assets/js/onboarding.js', 'text/javascript; charset=utf-8']]
 ]);
 
 // Devuelve true si atendió la ruta; false permite que app.js responda 404.
