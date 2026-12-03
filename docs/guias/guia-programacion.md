@@ -316,3 +316,63 @@ puedes cancelar una ejecución con **Detener** o **Escape**.
 
 Esta versión admite `Si`, `Mientras`, `Para` y `Repetir`. Las funciones
 continúan pendientes. Para detalles técnicos y límites consulta [el motor de ejecución](../tecnica/runtime.md).
+
+## 14. Dictar código en el editor
+
+En **Acciones**, pulsa **Dictar código** o usa **F8**. El texto
+aparece donde está el cursor. Pulsa **Detener dictado** o **Escape** para apagar el micrófono.
+El aviso central indica cuándo empieza y termina el dictado.
+
+Para corregir el código por voz, di el comando por separado.
+
+| Comando | Qué borra |
+| --- | --- |
+| Borrar o borrar carácter | El carácter anterior al cursor |
+| Borrar palabra | La palabra anterior al cursor |
+| Borrar línea | La línea donde está el cursor |
+| Borrar selección | El texto seleccionado |
+
+Si hay texto seleccionado, cualquiera de los comandos borra esa selección.
+En el teclado también puedes usar **Retroceso**, **Suprimir** y **Ctrl + Z**.
+
+Di las palabras reservadas tal como aparecen en los ejemplos. Puedes decir
+«fin si», «fin mientras» y «fin para» para escribir `FinSi`, `FinMientras` y
+`FinPara`. «En caso contrario» escribe `Sino`, mientras que «si no listo»
+escribe `Si NO listo`. Los cinco tipos, `VERDADERO`, `FALSO`, `Y`, `O` y
+`NO` también se reconocen.
+
+| Di | Nexia escribe |
+| --- | --- |
+| Flecha de asignación | `<-` |
+| Igual igual, distinto de | `==`, `!=` |
+| Menor que, mayor que | `<`, `>` |
+| Menor o igual que, mayor o igual que | `<=`, `>=` |
+| Signo más, signo menos | `+`, `-` |
+| Asterisco, dividido entre, módulo | `*`, `/`, `%` |
+| Abrir paréntesis, cerrar paréntesis, coma | `(`, `)`, `,` |
+| Abrir comillas, cerrar comillas | `"` al comienzo y al final de un texto |
+| Abrir comillas simples, cerrar comillas simples | `'` al comienzo y al final de un carácter |
+| Comentario, nueva línea o salto de línea | `//`, salto de línea |
+| Punto decimal, guion bajo | `.`, `_` |
+| Insertar espacio, tabulador | Espacio, tabulación |
+
+El dictado descarta los puntos automáticos al final de las instrucciones y
+conserva los de números decimales, textos entre comillas y comentarios.
+Para escribir `2.5`, puedes decir «número dos punto decimal número cinco».
+Si el nombre de una variable coincide con un comando, antepón «identificador».
+Por ejemplo, «identificador mayor» escribe `mayor`. Las palabras que dictas
+dentro de un texto entre comillas o después de `//` se conservan como texto.
+
+Para declarar varias variables, puedes decir «definir a coma b coma c como
+carácter». El editor escribe `Definir a, b, c Como CARACTER`. Si dices
+«definir letra carácter», Nexia completa `Definir letra Como CARACTER`.
+
+Dicta «inicio», «nueva línea», «escribir abrir comillas Hola cerrar comillas»,
+«nueva línea» y «fin». Al ejecutar el programa resultante, la terminal muestra
+`Hola`.
+
+```text
+Inicio
+Escribir "Hola"
+Fin
+```

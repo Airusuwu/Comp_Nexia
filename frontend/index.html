@@ -29,6 +29,10 @@
           <path class="icon-fill" d="M5 19v10h8l11 9V10l-11 9z" />
           <path d="M30 17a10 10 0 0 1 0 14M35 12a17 17 0 0 1 0 24" />
         </symbol>
+        <symbol id="icon-microphone" viewBox="0 0 48 48">
+          <rect x="17" y="5" width="14" height="24" rx="7" />
+          <path d="M11 23a13 13 0 0 0 26 0M24 36v7m-7 0h14" />
+        </symbol>
         <symbol id="icon-zoom" viewBox="0 0 48 48">
           <circle cx="20" cy="20" r="12" />
           <path d="m29 29 12 12M20 14v12M14 20h12" />
@@ -91,40 +95,45 @@
           <p class="brand__tagline">Programar también es para todos</p>
         </div>
       </header>
-      <div id="zoom-notice" class="zoom-notice" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+      <div id="screen-notice" class="screen-notice" aria-hidden="true" hidden></div>
+      <div id="screen-announcement" class="screen-announcement" role="status" aria-atomic="true"></div>
 
       <div class="workspace workspace--terminal-hidden">
         <aside class="side-panel side-panel--actions clay-panel" aria-labelledby="actions-title">
           <h2 class="panel-title" id="actions-title">Acciones</h2>
           <div class="control-list">
-            <button id="run-program" class="action-card" type="button" aria-disabled="true" aria-describedby="editor-help" title="Analizar y ejecutar código">
+            <button id="run-program" class="action-card" type="button" aria-disabled="true" aria-describedby="editor-help" aria-keyshortcuts="Control+Enter Meta+Enter" title="Analizar y ejecutar código (Ctrl + Enter)">
               <svg class="action-card__icon" aria-hidden="true"><use href="#icon-play" /></svg>
-              <span>Ejecutar<br>programa</span>
+              <span>Ejecutar programa</span>
             </button>
-            <button id="stop-program" class="action-card" type="button" aria-disabled="true" title="No hay ejecución activa">
+            <button id="stop-program" class="action-card" type="button" aria-disabled="true" aria-keyshortcuts="Escape Control+Shift+Enter Meta+Shift+Enter" title="No hay ejecución activa">
               <svg class="action-card__icon" aria-hidden="true"><use href="#icon-stop" /></svg>
-              <span>Detener</span>
+              <span>Detener programa</span>
             </button>
-            <button id="listen-result" class="action-card" type="button" aria-disabled="true" aria-label="Escuchar resultado" title="Escuchar resultado" disabled>
+            <button id="listen-result" class="action-card" type="button" aria-disabled="true" aria-keyshortcuts="F2" title="Escuchar resultado (F2)" disabled>
               <svg class="action-card__icon" aria-hidden="true"><use href="#icon-volume" /></svg>
-              <span id="listen-result-label">Escuchar<br>resultado</span>
+              <span id="listen-result-label">Escuchar resultado</span>
+            </button>
+            <button id="dictate-code" class="action-card" type="button" aria-disabled="false" aria-keyshortcuts="F8 Control+Alt+D" title="Dictar código (F8)">
+              <svg class="action-card__icon" aria-hidden="true"><use id="dictation-icon" href="#icon-microphone" /></svg>
+              <span id="dictation-label">Dictar código</span>
             </button>
             <div class="zoom-controls" role="group" aria-label="Tamaño del texto">
-              <button id="decrease-text" class="action-card zoom-controls__button" type="button" aria-disabled="true" title="Tamaño mínimo: 100 %">
+              <button id="decrease-text" class="action-card zoom-controls__button" type="button" aria-disabled="true" aria-keyshortcuts="Alt+-" title="Tamaño mínimo: 100 %">
                 <svg class="action-card__icon" aria-hidden="true"><use href="#icon-zoom-minus" /></svg>
-                <span>Reducir<br>texto</span>
+                <span>Reducir texto</span>
               </button>
-              <button id="increase-text" class="action-card zoom-controls__button" type="button" aria-disabled="false" title="Aumentar el texto en 25 %">
+              <button id="increase-text" class="action-card zoom-controls__button" type="button" aria-disabled="false" aria-keyshortcuts="Alt+Plus Alt+Shift+Plus" title="Aumentar el texto en 25 % (Alt + +)">
                 <svg class="action-card__icon" aria-hidden="true"><use href="#icon-zoom" /></svg>
-                <span>Aumentar<br>texto</span>
+                <span>Aumentar texto</span>
               </button>
             </div>
 
-            <button id="open-program-button" class="action-card" type="button" aria-disabled="true" title="Abrir un programa guardado en archivo .txt">
+            <button id="open-program-button" class="action-card" type="button" aria-disabled="true" aria-keyshortcuts="Control+Alt+O" title="Abrir un programa guardado en archivo .txt (Ctrl + Alt + O)">
               <svg class="action-card__icon" aria-hidden="true"><use href="#icon-open" /></svg>
-              <span>Abrir<br>archivo</span>
+              <span>Abrir archivo</span>
             </button>
-            <button id="save-program" class="action-card" type="button" aria-disabled="true" title="Descargar código como archivo .txt">
+            <button id="save-program" class="action-card" type="button" aria-disabled="true" aria-keyshortcuts="Control+S Meta+S" title="Guardar código como archivo .txt (Ctrl + S)">
               <svg class="action-card__icon" aria-hidden="true"><use href="#icon-save" /></svg>
               <span>Guardar</span>
             </button>
@@ -150,13 +159,11 @@
                <div class="line-highlight" aria-hidden="true"></div>
                 <div class="error-highlight" aria-hidden="true"></div>
                 <div class="block-cursor" aria-hidden="true"></div>
-                <textarea id="code-editor" class="code-input" aria-labelledby="editor-title" aria-describedby="editor-help" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">// Nuevas líneas añadidas para demostrar espacio
-Inicio
+                <textarea id="code-editor" class="code-input" aria-labelledby="editor-title" aria-describedby="editor-help" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">Inicio
 Definir a, b, resultado Como Entero
-Escribir y
-a ← 6
-b ← 4
-resultado ← a + b
+a &lt;- 6
+b &lt;- 4
+resultado &lt;- a + b
 Si resultado &gt; 5 Entonces
   Escribir "Es mayor a 5"
 Sino
@@ -181,7 +188,7 @@ Fin</textarea>
             </header>
 
             <div class="terminal-body" id="terminal-body">
-            <p class="demo-note" id="editor-help">Control más Enter o Ejecutar analiza y ejecuta el código. Leer solicita datos en la terminal: Enter envía; Escape o Detener cancela. Tab permite salir del editor.</p>
+            <p class="demo-note" id="editor-help">Control + Enter ejecuta. Tab cambia de control. Si Leer solicita un dato, Enter lo envía. Escape detiene el dictado activo o el programa en ejecución.</p>
             <div class="terminal-output" id="terminal-output" role="status" aria-live="polite" aria-atomic="true">
               <div class="result-row result-row--welcome">
                 <svg class="result-row__icon success-icon" aria-hidden="true"><use href="#icon-check" /></svg>

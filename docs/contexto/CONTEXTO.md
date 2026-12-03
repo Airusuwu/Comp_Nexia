@@ -1,5 +1,14 @@
 # Contexto de Nexia
 
+## Ejemplo inicial, atajos y dictado — 2026-12-02
+
+- La integración `72b6a39` se publicó en `origin/front`. `main` y `back` conservan sus commits remotos.
+- El ejemplo precargado usa asignaciones `<-` válidas y muestra «Es mayor a 5» al ejecutarse.
+- Desde el editor, Control + S guarda, Control + Mayús + Enter detiene y Control + Alt + D activa o detiene el dictado. Control + Enter ejecuta.
+- El dictado usa reconocimiento de voz del navegador en español de México y escribe directamente en el editor. Interpreta comandos como «abrir comillas» y «cerrar comillas». Escape detiene el micrófono.
+- El vocabulario de dictado cubre las 28 palabras reservadas, tipos, booleanos y operadores lógicos del lexer, así como todos los operadores simbólicos y delimitadores. También incluye comentarios, saltos de línea, comillas simples y dobles, punto decimal y guion bajo. La guía de programación enumera las frases.
+- Queda pendiente la comprobación con un micrófono real.
+
 ## Integración de correcciones del frontend con main — 2026-11-02
 
 - Se actualizó `front` por avance rápido de `f0f6fec` a `e4ff77d`, conservando

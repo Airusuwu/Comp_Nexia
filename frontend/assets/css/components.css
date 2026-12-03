@@ -88,7 +88,7 @@
   min-width: 0;
 }
 
-.zoom-notice {
+.screen-notice {
   position: fixed;
   z-index: 1000;
   top: 50%;
@@ -108,15 +108,15 @@
   pointer-events: none;
 }
 
-.zoom-notice:not([hidden]) {
-  animation: zoom-notice-enter 180ms ease-out both;
+.screen-notice:not([hidden]) {
+  animation: screen-notice-enter 180ms ease-out both;
 }
 
-.zoom-notice.zoom-notice--leaving {
-  animation: zoom-notice-exit 300ms ease-in forwards;
+.screen-notice.screen-notice--leaving {
+  animation: screen-notice-exit 300ms ease-in forwards;
 }
 
-@keyframes zoom-notice-enter {
+@keyframes screen-notice-enter {
   from {
     opacity: 0;
     transform: translate(-50%, -46%) scale(0.96);
@@ -128,15 +128,24 @@
   }
 }
 
-@keyframes zoom-notice-exit {
+@keyframes screen-notice-exit {
   to {
     opacity: 0;
     transform: translate(-50%, -46%) scale(0.96);
   }
 }
 
-.zoom-notice[hidden] {
+.screen-notice[hidden] {
   display: none;
+}
+
+.screen-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .zoom-controls__button[aria-disabled="true"] {
@@ -205,6 +214,11 @@
   width: 3rem;
   height: 3rem;
   justify-self: center;
+}
+
+#dictation-icon[href="#icon-stop"] {
+  fill: currentColor;
+  stroke: none;
 }
 
 .main-stage {
@@ -660,7 +674,7 @@ html[data-contrast="high"] .terminal-input button {
   color: #ffffff;
 }
 
-html[data-contrast="high"] .zoom-notice {
+html[data-contrast="high"] .screen-notice {
   border-color: #ffffff;
   background: #000000;
   box-shadow: none;
@@ -940,8 +954,8 @@ html[data-contrast="high"] .result-row--error {
     transition-duration: 0.01ms !important;
   }
 
-  .zoom-notice:not([hidden]),
-  .zoom-notice.zoom-notice--leaving {
+  .screen-notice:not([hidden]),
+  .screen-notice.screen-notice--leaving {
     animation: none !important;
   }
 }
