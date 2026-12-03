@@ -309,7 +309,7 @@
 .main-stage {
   display: grid;
   min-width: 0;
-  grid-template-rows: minmax(30rem, 1fr) minmax(15.2rem, auto);
+  grid-template-rows: minmax(30rem, 1fr) max-content;
   gap: var(--space-2);
 }
 
@@ -531,6 +531,7 @@
 
 .terminal {
   position: relative;
+  min-height: 15.2rem;
 }
 
 .terminal[hidden] {
@@ -810,6 +811,43 @@ html[data-contrast="high"] .result-row--error {
   background: #000000;
   box-shadow: none;
   color: var(--color-error);
+}
+
+@media (min-width: 75rem) {
+  .app-shell {
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .topbar {
+    flex-shrink: 0;
+  }
+
+  .workspace {
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .side-panel--actions,
+  .main-stage {
+    overflow-y: auto;
+  }
+
+  .main-stage:focus-visible {
+    outline: 0.2rem solid var(--color-focus);
+    outline-offset: -0.2rem;
+  }
+}
+
+@media (min-width: 75rem) and (max-height: 58rem) {
+  .side-panel--actions {
+    padding-block: 0.7rem 0.8rem;
+  }
+
+  .control-list {
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
 }
 
 @media (max-width: 74.99rem) {
