@@ -319,7 +319,7 @@ continúan pendientes. Para detalles técnicos y límites consulta [el motor de 
 
 ## 14. Dictar código en el editor
 
-En **Acciones**, pulsa **Dictar código** o usa **F8**. El texto
+En **Acciones → Audio**, pulsa **Dictar código** o usa **F8**. El texto
 aparece donde está el cursor. Pulsa **Detener dictado** o **Escape** para apagar el micrófono.
 El aviso central indica cuándo empieza y termina el dictado.
 

@@ -102,8 +102,8 @@
   const screenAnnouncement = document.getElementById('screen-announcement');
   let screenNoticeTimer = null;
   let announcementTimer = null;
-  const contrastToggle = document.getElementById('contrast-toggle');
-  const contrastLabel = document.getElementById('contrast-label');
+  const classicTheme = document.getElementById('theme-classic');
+  const monochromeTheme = document.getElementById('theme-monochrome');
   const preferenceKey = 'nexia.preferences.v1';
   const validReadingPercents = [100, 125, 150, 175, 200];
   let preferenceStorage = null;
@@ -215,7 +215,6 @@
 
   const preferenceElements = {
     root: document.documentElement,
-    contrastToggle,
     terminal,
     mainStage,
     workspace,
@@ -226,12 +225,11 @@
     preferences = savePreferences(preferenceStorage, preferences, update);
   }
 
-  function applyContrast(root, toggle, enabled) {
+  function applyContrast(root, enabled) {
     if (enabled) root.setAttribute('data-contrast', 'high');
     else root.removeAttribute('data-contrast');
-    toggle.setAttribute('aria-pressed', String(enabled));
-        contrastLabel.innerHTML = enabled ? 'Alto Contraste:<br>ON' : 'Alto Contraste:<br>OFF';
-
+    classicTheme.checked = !enabled;
+    monochromeTheme.checked = enabled;
   }
 
   function setTerminalVisibility(elements, visible) {
@@ -277,7 +275,7 @@
   }
 
   function applyPreferences(saved, elements) {
-    applyContrast(elements.root, elements.contrastToggle, saved.highContrast);
+    applyContrast(elements.root, saved.highContrast);
     elements.root.style.setProperty('--reading-scale', saved.readingPercent / 100);
     updateZoomControls();
     setTerminalVisibility(elements, !saved.terminalMinimized);
@@ -299,11 +297,14 @@
     runButton.focus();
   });
 
-  contrastToggle.addEventListener('click', () => {
-    const enabled = contrastToggle.getAttribute('aria-pressed') !== 'true';
-    applyContrast(document.documentElement, contrastToggle, enabled);
-    persistPreferences({ highContrast: enabled });
-  });
+  function selectTheme(event) {
+    if (!event.currentTarget.checked) return;
+    const highContrast = event.currentTarget === monochromeTheme;
+    applyContrast(preferenceElements.root, highContrast);
+    persistPreferences({ highContrast });
+  }
+  classicTheme.addEventListener('change', selectTheme);
+  monochromeTheme.addEventListener('change', selectTheme);
 
   function addMessage(message, error = false) {
   if (error) {

@@ -37,6 +37,12 @@ usar un servicio de reconocimiento de voz en línea.
 Consulta las palabras reservadas y frases para dictar signos en la
 [guía de programación](docs/guias/guia-programacion.md#14-dictar-código-en-el-editor).
 
+El selector **Tema**, en la cabecera, permite elegir **Clásico** o **Blanco y
+negro**. Nexia recuerda la elección en el navegador. Usa **Tab** para llegar
+al selector y las **flechas** para cambiar de opción.
+
+Los atajos están visibles junto a los botones del panel **Acciones**.
+
 | Acción | Atajo |
 | --- | --- |
 | Ejecutar | Ctrl + Enter |

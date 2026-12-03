@@ -82,7 +82,7 @@ function bootEditor(storage, { storageUnavailable = false, response = null, reco
   const ids = new Map([
     'code-editor', 'line-numbers', 'run-program', 'stop-program', 'terminal-output', 'listen-result',
     'terminal-panel', 'minimize-terminal', 'open-program', 'open-program-button', 'save-program',
-    'decrease-text', 'increase-text', 'screen-notice', 'screen-announcement', 'contrast-toggle', 'contrast-label',
+    'decrease-text', 'increase-text', 'screen-notice', 'screen-announcement', 'theme-classic', 'theme-monochrome',
     'error-counter', 'terminal-input', 'terminal-value', 'terminal-input-label', 'listen-result-label',
     'dictate-code', 'dictation-label', 'dictation-icon'
   ].map((id) => [id, new FakeElement()]));
@@ -210,7 +210,8 @@ function bootEditor(storage, { storageUnavailable = false, response = null, reco
 
 function assertRestored(view, { highContrast, readingScale, terminalVisible }) {
   assert.equal(view.root.getAttribute('data-contrast'), highContrast ? 'high' : null);
-  assert.equal(view.ids.get('contrast-toggle').getAttribute('aria-pressed'), String(highContrast));
+  assert.equal(view.ids.get('theme-classic').checked, !highContrast);
+  assert.equal(view.ids.get('theme-monochrome').checked, highContrast);
   assert.equal(view.root.style.getProperty('--reading-scale'), String(readingScale));
   assert.equal(view.ids.get('terminal-panel').hidden, !terminalVisible);
   assert.equal(view.ids.get('minimize-terminal').getAttribute('aria-expanded'), String(terminalVisible));
@@ -229,7 +230,8 @@ test('restores the same visible editor state after twelve reloads', async () => 
   await first.click('increase-text');
   await first.click('increase-text');
   await first.click('increase-text');
-  await first.click('contrast-toggle');
+  first.ids.get('theme-monochrome').checked = true;
+  await first.change('theme-monochrome');
   first.ids.get('code-editor').value = '';
   await first.click('run-program');
 
@@ -266,7 +268,8 @@ test('ignores malformed or out-of-range saved preferences', () => {
 test('still initializes and toggles the interface when storage is unavailable', async () => {
   const view = bootEditor(null, { storageUnavailable: true });
   assertRestored(view, { highContrast: false, readingScale: 1, terminalVisible: false });
-  await view.click('contrast-toggle');
+  view.ids.get('theme-monochrome').checked = true;
+  await view.change('theme-monochrome');
   assertRestored(view, { highContrast: true, readingScale: 1, terminalVisible: false });
 });
 
@@ -301,7 +304,18 @@ test('opens Nexia files with Ctrl+Alt+O and leaves Ctrl+O available to the brows
   assert.equal(view.ids.get('open-program').clickCount, 1);
 });
 
-test('runs the audio and view keyboard shortcuts', async () => {
+test('restores legacy theme preferences and persists switching back to classic', async () => {
+  const storage = createStorage('{"highContrast":true}');
+  const view = bootEditor(storage);
+  assertRestored(view, { highContrast: true, readingScale: 1, terminalVisible: false });
+  view.ids.get('theme-classic').checked = true;
+  await view.change('theme-classic');
+  assertRestored(bootEditor(storage), { highContrast: false, readingScale: 1, terminalVisible: false });
+  assert.equal((editorHtml.match(/name="nexia-theme"/gu) ?? []).length, 2);
+  assert.doesNotMatch(editorHtml, /id="contrast-toggle"/u);
+});
+
+test('exposes visible shortcuts in every action group and runs the audio and view shortcuts', async () => {
   const utterances = [];
   let cancellations = 0;
   const view = bootEditor(createStorage(), { synthesis: {
@@ -319,6 +333,10 @@ test('runs the audio and view keyboard shortcuts', async () => {
   assert.equal(view.root.style.getProperty('--reading-scale'), '1');
   assert.equal(await view.keydown('+', { ctrlKey: true }), false);
   assert.equal(await view.keydown('F5'), false);
+  const actions = editorHtml.match(/<aside\b[^>]*aria-labelledby="actions-title"[\s\S]*?<\/aside>/u)[0];
+  assert.deepEqual([...actions.matchAll(/<h3\b[^>]*>([^<]+)<\/h3>/gu)].map((m) => m[1]),
+    ['Ejecución', 'Audio', 'Vista', 'Archivo']);
+  assert.equal((actions.match(/<kbd\b/gu) ?? []).length, 8);
 });
 
 test('saves the program from the editor and ignores a repeated key or IME composition', async () => {

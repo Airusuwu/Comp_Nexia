@@ -1,5 +1,10 @@
 # Contexto de Nexia
 
+## Panel de acciones y selector de tema — 2026-12-03
+
+- El panel se organiza en Ejecución, Audio, Vista y Archivo. Los ocho controles muestran sus atajos y se pueden activar desde el teclado. Los atajos anteriores de ejecución, detención, guardado y dictado se conservan.
+- El selector Tema de la cabecera ofrece Clásico y Blanco y negro. Usa la preferencia `highContrast` existente y conserva la selección al recargar.
+
 ## Ejemplo inicial, atajos y dictado — 2026-12-02
 
 - La integración `72b6a39` se publicó en `origin/front`. `main` y `back` conservan sus commits remotos.

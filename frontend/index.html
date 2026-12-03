@@ -21,10 +21,6 @@
         <symbol id="icon-stop" viewBox="0 0 48 48">
           <rect class="icon-fill" x="10" y="10" width="28" height="28" rx="2" />
         </symbol>
-        <symbol id="icon-contrast" viewBox="0 0 48 48">
-          <circle cx="24" cy="24" r="18" />
-          <path class="icon-fill" d="M24 6a18 18 0 0 1 0 36z" />
-        </symbol>
         <symbol id="icon-volume" viewBox="0 0 48 48">
           <path class="icon-fill" d="M5 19v10h8l11 9V10l-11 9z" />
           <path d="M30 17a10 10 0 0 1 0 14M35 12a17 17 0 0 1 0 24" />
@@ -94,6 +90,19 @@
           <span class="brand__divider" aria-hidden="true"></span>
           <p class="brand__tagline">Programar también es para todos</p>
         </div>
+        <div class="theme-selector" role="radiogroup" aria-labelledby="theme-label">
+          <span class="theme-label" id="theme-label">Tema</span>
+          <div class="theme-options">
+            <label class="theme-option">
+              <input id="theme-classic" type="radio" name="nexia-theme" value="classic" checked>
+              <span>Clásico</span>
+            </label>
+            <label class="theme-option">
+              <input id="theme-monochrome" type="radio" name="nexia-theme" value="monochrome">
+              <span>Blanco y negro</span>
+            </label>
+          </div>
+        </div>
       </header>
       <div id="screen-notice" class="screen-notice" aria-hidden="true" hidden></div>
       <div id="screen-announcement" class="screen-announcement" role="status" aria-atomic="true"></div>
@@ -102,45 +111,58 @@
         <aside class="side-panel side-panel--actions clay-panel" aria-labelledby="actions-title">
           <h2 class="panel-title" id="actions-title">Acciones</h2>
           <div class="control-list">
-            <button id="run-program" class="action-card" type="button" aria-disabled="true" aria-describedby="editor-help" aria-keyshortcuts="Control+Enter Meta+Enter" title="Analizar y ejecutar código (Ctrl + Enter)">
-              <svg class="action-card__icon" aria-hidden="true"><use href="#icon-play" /></svg>
-              <span>Ejecutar programa</span>
-            </button>
-            <button id="stop-program" class="action-card" type="button" aria-disabled="true" aria-keyshortcuts="Escape Control+Shift+Enter Meta+Shift+Enter" title="No hay ejecución activa">
-              <svg class="action-card__icon" aria-hidden="true"><use href="#icon-stop" /></svg>
-              <span>Detener programa</span>
-            </button>
-            <button id="listen-result" class="action-card" type="button" aria-disabled="true" aria-keyshortcuts="F2" title="Escuchar resultado (F2)" disabled>
-              <svg class="action-card__icon" aria-hidden="true"><use href="#icon-volume" /></svg>
-              <span id="listen-result-label">Escuchar resultado</span>
-            </button>
-            <button id="dictate-code" class="action-card" type="button" aria-disabled="false" aria-keyshortcuts="F8 Control+Alt+D" title="Dictar código (F8)">
-              <svg class="action-card__icon" aria-hidden="true"><use id="dictation-icon" href="#icon-microphone" /></svg>
-              <span id="dictation-label">Dictar código</span>
-            </button>
-            <div class="zoom-controls" role="group" aria-label="Tamaño del texto">
+            <section class="action-group" aria-labelledby="execution-actions">
+              <h3 class="action-group__title" id="execution-actions">Ejecución</h3>
+              <button id="run-program" class="action-card" type="button" aria-disabled="true" aria-describedby="editor-help" aria-keyshortcuts="Control+Enter Meta+Enter" title="Analizar y ejecutar código (Ctrl + Enter)">
+                <svg class="action-card__icon" aria-hidden="true"><use href="#icon-play" /></svg>
+                <span>Ejecutar programa</span>
+                <kbd aria-hidden="true">Ctrl+Enter</kbd>
+              </button>
+              <button id="stop-program" class="action-card" type="button" aria-disabled="true" aria-keyshortcuts="Escape Control+Shift+Enter Meta+Shift+Enter" title="No hay ejecución activa">
+                <svg class="action-card__icon" aria-hidden="true"><use href="#icon-stop" /></svg>
+                <span>Detener programa</span>
+                <kbd aria-hidden="true">Esc</kbd>
+              </button>
+            </section>
+            <section class="action-group" aria-labelledby="audio-actions">
+              <h3 class="action-group__title" id="audio-actions">Audio</h3>
+              <button id="listen-result" class="action-card" type="button" aria-disabled="true" aria-keyshortcuts="F2" title="Escuchar resultado (F2)" disabled>
+                <svg class="action-card__icon" aria-hidden="true"><use href="#icon-volume" /></svg>
+                <span id="listen-result-label">Escuchar resultado</span>
+                <kbd aria-hidden="true">F2</kbd>
+              </button>
+              <button id="dictate-code" class="action-card" type="button" aria-disabled="false" aria-keyshortcuts="F8 Control+Alt+D" title="Dictar código (F8)">
+                <svg class="action-card__icon" aria-hidden="true"><use id="dictation-icon" href="#icon-microphone" /></svg>
+                <span id="dictation-label">Dictar código</span>
+                <kbd aria-hidden="true">F8</kbd>
+              </button>
+            </section>
+            <section class="action-group" aria-labelledby="view-actions">
+              <h3 class="action-group__title" id="view-actions">Vista</h3>
               <button id="decrease-text" class="action-card zoom-controls__button" type="button" aria-disabled="true" aria-keyshortcuts="Alt+-" title="Tamaño mínimo: 100 %">
                 <svg class="action-card__icon" aria-hidden="true"><use href="#icon-zoom-minus" /></svg>
                 <span>Reducir texto</span>
+                <kbd aria-hidden="true">Alt+−</kbd>
               </button>
               <button id="increase-text" class="action-card zoom-controls__button" type="button" aria-disabled="false" aria-keyshortcuts="Alt+Plus Alt+Shift+Plus" title="Aumentar el texto en 25 % (Alt + +)">
                 <svg class="action-card__icon" aria-hidden="true"><use href="#icon-zoom" /></svg>
                 <span>Aumentar texto</span>
+                <kbd aria-hidden="true">Alt++</kbd>
               </button>
-            </div>
-
-            <button id="open-program-button" class="action-card" type="button" aria-disabled="true" aria-keyshortcuts="Control+Alt+O" title="Abrir un programa guardado en archivo .txt (Ctrl + Alt + O)">
-              <svg class="action-card__icon" aria-hidden="true"><use href="#icon-open" /></svg>
-              <span>Abrir archivo</span>
-            </button>
-            <button id="save-program" class="action-card" type="button" aria-disabled="true" aria-keyshortcuts="Control+S Meta+S" title="Guardar código como archivo .txt (Ctrl + S)">
-              <svg class="action-card__icon" aria-hidden="true"><use href="#icon-save" /></svg>
-              <span>Guardar</span>
-            </button>
-            <button id="contrast-toggle" class="action-card contrast-toggle" type="button" aria-pressed="false">
-              <svg class="action-card__icon" aria-hidden="true"><use href="#icon-contrast" /></svg>
-              <span id="contrast-label">Alto Contraste:<br>OFF</span>
-            </button>
+            </section>
+            <section class="action-group" aria-labelledby="file-actions">
+              <h3 class="action-group__title" id="file-actions">Archivo</h3>
+              <button id="open-program-button" class="action-card" type="button" aria-disabled="true" aria-keyshortcuts="Control+Alt+O" title="Abrir un programa guardado en archivo .txt (Ctrl + Alt + O)">
+                <svg class="action-card__icon" aria-hidden="true"><use href="#icon-open" /></svg>
+                <span>Abrir archivo</span>
+                <kbd aria-hidden="true">Ctrl+Alt+O</kbd>
+              </button>
+              <button id="save-program" class="action-card" type="button" aria-disabled="true" aria-keyshortcuts="Control+S Meta+S" title="Guardar código como archivo .txt (Ctrl + S)">
+                <svg class="action-card__icon" aria-hidden="true"><use href="#icon-save" /></svg>
+                <span>Guardar</span>
+                <kbd aria-hidden="true">Ctrl+S</kbd>
+              </button>
+            </section>
           </div>
         </aside>
 
